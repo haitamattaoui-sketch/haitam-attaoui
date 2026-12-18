@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Simulateur DAE">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f5c400">
+<title>Simulateur DAE - Formateur : Haitam ATTAOUI</title>
+
+<!-- Icône SVG intégrée pour iOS & Android -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%23f5c400'/%3E%3Crect x='24' y='24' width='464' height='464' rx='80' fill='none' stroke='%231a1a1a' stroke-width='24'/%3E%3Cpath d='M256 410s-145-92-145-195c0-48 38-85 85-85 28 0 52 14 60 35 8-21 32-35 60-35 47 0 85 37 85 85 0 103-145 195-145 195z' fill='%23ef4444'/%3E%3Cpolygon points='268,175 215,265 258,265 242,340 302,245 258,245' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%23f5c400'/%3E%3Crect x='24' y='24' width='464' height='464' rx='80' fill='none' stroke='%231a1a1a' stroke-width='24'/%3E%3Cpath d='M256 410s-145-92-145-195c0-48 38-85 85-85 28 0 52 14 60 35 8-21 32-35 60-35 47 0 85 37 85 85 0 103-145 195-145 195z' fill='%23ef4444'/%3E%3Cpolygon points='268,175 215,265 258,265 242,340 302,245 258,245' fill='%23ffffff'/%3E%3C/svg%3E">
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    background-color: #121212;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+  .aed-body {
+    width: 100%;
+    max-width: 460px;
+    height: 100%;
+    background: linear-gradient(145deg, #f5c400, #d4a300);
+    border: 8px solid #222;
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.4);
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #222;
+    color: #fff;
+    padding: 8px 10px;
+    border-radius: 12px;
+    gap: 6px;
+  }
+  .brand-box {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+  .brand { font-weight: 900; font-size: 0.95rem; letter-spacing: 0.5px; color: #f5c400; }
+  .trainer-name { font-size: 0.65rem; color: #d1d5db; font-weight: 600; }
+
+  .top-controls { display: flex; gap: 5px; align-items: center; }
+  .scenario-select {
+    background: #333;
+    color: #fff;
+    border: 1px solid #555;
+    padding: 5px 6px;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    font-weight: bold;
+    cursor: pointer;
+    outline: none;
+  }
+  .lang-btn {
+    background: #10b981;
+    color: #fff;
+    border: none;
+    padding: 5px 9px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .screen {
+    background: #0d131a;
+    border: 4px solid #333;
+    border-radius: 16px;
+    padding: 12px;
+    flex-grow: 1;
+    margin: 10px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    color: #fff;
+    position: relative;
+    overflow-y: auto;
+  }
+  .screen-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .status-badge {
+    background: #1f2937;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    color: #9ca3af;
+    font-weight: bold;
+  }
+  .cycle-badge {
+    background: #374151;
+    padding: 4px 9px;
+    border-radius: 12px;
+    font-size: 0.72rem;
+    color: #f5c400;
+    font-weight: bold;
+    display: none;
+  }
+  .visual-box {
+    width: 100%;
+    height: 135px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 6px 0;
+  }
+  .instruction-text {
+    font-size: 1.12rem;
+    font-weight: 700;
+    line-height: 1.45;
+    color: #f3f4f6;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+  }
+  .timer-row {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    margin: 4px 0;
+  }
+  .timer-display {
+    font-size: 2.1rem;
+    font-weight: 900;
+    color: #10b981;
+    font-variant-numeric: tabular-nums;
+  }
+  .skip-btn {
+    background: #374151;
+    color: #d1d5db;
+    border: 1px solid #4b5563;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .action-btn {
+    background: #2563eb;
+    color: white;
+    border: 2px solid #93c5fd;
+    padding: 11px 16px;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: bold;
+    cursor: pointer;
+    display: none;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.5);
+    width: 94%;
+    margin-top: 4px;
+  }
+  .action-btn:active { transform: scale(0.97); }
+
+  /* ملخص نهاية المحاكاة */
+  .summary-card {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+    text-align: start;
+    gap: 8px;
+  }
+  .summary-title {
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #f5c400;
+    text-align: center;
+    border-bottom: 1px solid #374151;
+    padding-bottom: 6px;
+  }
+  .checklist {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.82rem;
+  }
+  .checklist li {
+    background: #1f2937;
+    padding: 7px 10px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .check-ok { color: #10b981; font-weight: bold; white-space: nowrap; }
+  .check-na { color: #9ca3af; font-weight: bold; white-space: nowrap; }
+  .trainer-note {
+    background: rgba(245, 196, 0, 0.12);
+    border: 1px solid rgba(245, 196, 0, 0.4);
+    color: #fde68a;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+  .restart-btn {
+    background: #10b981;
+    color: #fff;
+    border: none;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    text-align: center;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: #222;
+    padding: 12px;
+    border-radius: 18px;
+  }
+  .btn-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-label { color: #fff; font-size: 0.78rem; font-weight: bold; }
+  
+  .power-btn {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #22c55e, #15803d);
+    border: 4px solid #fff;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 0 15px rgba(34, 197, 94, 0.5);
+    transition: transform 0.15s;
+  }
+  .power-btn:active { transform: scale(0.95); }
+  .power-btn.on { background: radial-gradient(circle, #16a34a, #14532d); box-shadow: 0 0 25px #22c55e; }
+
+  .shock-btn {
+    width: 84px;
+    height: 84px;
+    border-radius: 18px;
+    background: #4b5563;
+    border: 4px solid #6b7280;
+    color: #9ca3af;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: not-allowed;
+    transition: all 0.2s;
+  }
+  .shock-btn.ready {
+    background: radial-gradient(circle, #ef4444, #b91c1c);
+    border-color: #fff;
+    color: #fff;
+    cursor: pointer;
+    animation: pulse-red 0.6s infinite alternate;
+  }
+  @keyframes pulse-red {
+    from { transform: scale(1); box-shadow: 0 0 10px #ef4444; }
+    to { transform: scale(1.06); box-shadow: 0 0 35px #ff0000; }
+  }
+  .heart-beat { animation: beat 0.54s infinite alternate; }
+  @keyframes beat { from { transform: scale(0.9); } to { transform: scale(1.15); } }
+</style>
+</head>
+<body>
+
+<div class="aed-body">
+  <div class="top-bar">
+    <div class="brand-box">
+      <div class="brand">Simulateur DAE</div>
+      <div class="trainer-name">Formateur : Haitam ATTAOUI</div>
+    </div>
+    <div class="top-controls">
+      <select id="scenarioSelect" class="scenario-select" onchange="changeScenario()">
+        <option value="1">Scénario 1</option>
+        <option value="2">Scénario 2</option>
+        <option value="3">Scénario 3</option>
+      </select>
+      <button id="langBtn" class="lang-btn" onclick="toggleLang()">عربي</button>
+    </div>
+  </div>
+
+  <div class="screen">
+    <!-- واجهة التشغيل العادية -->
+    <div id="activeScreen" style="width:100%; height:100%; display:flex; flex-direction:column; justify-content:space-between; align-items:center;">
+      <div class="screen-header">
+        <div id="statusBadge" class="status-badge">Appareil Éteint</div>
+        <div id="cycleBadge" class="cycle-badge">Analyse 1</div>
+      </div>
+      
+      <div id="visualBox" class="visual-box">
+        <svg width="75" height="75" viewBox="0 0 24 24" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+          <line x1="12" y1="2" x2="12" y2="12"></line>
+        </svg>
+      </div>
+
+      <div id="timerRow" class="timer-row">
+        <div id="timerDisplay" class="timer-display">02:00</div>
+        <button id="skipBtn" class="skip-btn" onclick="skipCPR()">⏩ Fin 2m</button>
+      </div>
+
+      <div id="instructionText" class="instruction-text">Appuyez sur le bouton vert pour démarrer</div>
+      <button id="actionBtn" class="action-btn" onclick="handleAction()">✓ Électrodes posées</button>
+    </div>
+
+    <!-- واجهة ملخص نهاية المحاكاة -->
+    <div id="summaryCard" class="summary-card">
+      <div id="summaryTitle" class="summary-title">Résumé de la simulation</div>
+      <ul id="checklist" class="checklist"></ul>
+      <div id="trainerNote" class="trainer-note"></div>
+      <button id="restartBtn" class="restart-btn" onclick="resetSimulation()">↻ Recommencer l'entraînement</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-wrapper">
+      <button id="powerBtn" class="power-btn" onclick="togglePower()" aria-label="Power">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+          <line x1="12" y1="2" x2="12" y2="12"></line>
+        </svg>
+      </button>
+      <span id="powerLabel" class="btn-label">MARCHE / ARRÊT</span>
+    </div>
+    <div class="btn-wrapper">
+      <button id="shockBtn" class="shock-btn" onclick="deliverShock()" aria-label="Choc">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+      </button>
+      <span id="shockLabel" class="btn-label">CHOC</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  // تسجيل Manifest و Service Worker ديناميكياً لدعم PWA والعمل بدون إنترنت
+  (function setupPWA() {
+    const manifest = {
+      name: "Simulateur DAE - Haitam ATTAOUI",
+      short_name: "Simulateur DAE",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#121212",
+      theme_color: "#f5c400",
+      orientation: "portrait",
+      icons: [{
+        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%23f5c400'/%3E%3Crect x='24' y='24' width='464' height='464' rx='80' fill='none' stroke='%231a1a1a' stroke-width='24'/%3E%3Cpath d='M256 410s-145-92-145-195c0-48 38-85 85-85 28 0 52 14 60 35 8-21 32-35 60-35 47 0 85 37 85 85 0 103-145 195-145 195z' fill='%23ef4444'/%3E%3Cpolygon points='268,175 215,265 258,265 242,340 302,245 258,245' fill='%23ffffff'/%3E%3C/svg%3E",
+        sizes: "512x512",
+        type: "image/svg+xml",
+        purpose: "any maskable"
+      }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+    const manifestURL = URL.createObjectURL(manifestBlob);
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = manifestURL;
+    document.head.appendChild(link);
+
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+      const swCode = `
+        const CACHE_NAME = 'dae-sim-v20-pwa';
+        self.addEventListener('install', e => {
+          e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll([self.location.href])));
+          self.skipWaiting();
+        });
+        self.addEventListener('fetch', e => {
+          e.respondWith(caches.match(e.request).then(res => res || fetch(e.request)));
+        });
+      `;
+      const swBlob = new Blob([swCode], {type: 'application/javascript'});
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+  })();
+
+  let isOn = false;
+  let currentLang = 'fr';
+  let scenarioNum = 1;
+  let analysisCount = 0;
+  let currentStep = 'off';
+  let metronomeInterval = null;
+  let timerInterval = null;
+  let alarmInterval = null;
+  let scanInterval = null;
+  let audioCtx = null;
+
+  let logSteps = {
+    power: false,
+    pads: false,
+    clearAnalysis: false,
+    clearShock: null,
+    cpr: false
+  };
+
+  const texts = {
+    fr: {
+      langBtn: "عربي",
+      sc1: "Scénario 1",
+      sc2: "Scénario 2",
+      sc3: "Scénario 3",
+      offBadge: "Appareil Éteint",
+      startPrompt: "Appuyez sur le bouton vert pour démarrer",
+      powerLabel: "MARCHE / ARRÊT",
+      shockLabel: "CHOC",
+      cyclePrefix: "Analyse ",
+      skipBtn: "⏩ Fin 2m",
+      step1Badge: "Étape 1 : Électrodes",
+      step1Voice: "Appareil prêt. Gardez votre calme. Dénudez la poitrine du patient et appliquez les électrodes comme indiqué sur les dessins.",
+      step1Screen: "Dénudez la poitrine et posez les électrodes.",
+      btnPads: "✓ J'ai posé les électrodes",
+      step2WarnBadge: "Sécurité Analyse",
+      step2WarnVoice: "Écartez-vous du patient. Ne touchez pas le patient avant l'analyse.",
+      step2WarnScreen: "Écartez-vous du patient !",
+      btnClearAnalysis: "✓ Tout le monde est écarté",
+      analyzingBadge: "Analyse en cours",
+      analyzingVoice: "Analyse du rythme cardiaque en cours. Ne touchez pas le patient.",
+      analyzingScreen: "ANALYSE EN COURS...",
+      shockPrepBadge: "Choc Conseillé",
+      shockPrepVoice: "Choc conseillé. Chargement en cours. Écartez-vous du patient. Assurez-vous que personne ne le touche.",
+      shockPrepScreen: "CHOC CONSEILLÉ ! Écartez-vous du patient.",
+      btnClearShock: "✓ Personne ne touche le patient",
+      shockReadyVoice: "Appuyez maintenant sur le bouton rouge clignotant.",
+      shockReadyScreen: "Appuyez sur le bouton rouge clignotant ⚡",
+      shockDoneBadge: "Choc Délivré",
+      shockDoneVoice: "Choc délivré. Vous pouvez toucher le patient. Commencez immédiatement la réanimation cardio-pulmonaire. Alternez trente compressions et deux insufflations.",
+      noShockBadge: "Choc Non Conseillé",
+      noShockInitialVoice: "Choc non conseillé. Vous pouvez toucher le patient. Commencez immédiatement la réanimation cardio-pulmonaire. Alternez trente compressions et deux insufflations.",
+      noShockRecoveryVoice: "Choc non conseillé. Vérifiez les signes de circulation et la respiration du patient. S'il respire, placez-le en position latérale de sécurité. Sinon, poursuivez la réanimation.",
+      noShockRecoveryScreen: "Choc non conseillé. Vérifiez la respiration (PLS si respire).",
+      btnCheckBreath: "✓ Respiration vérifiée (Terminer)",
+      cprBadge: "RCP (110 / min)",
+      cprText: "30 Compressions / 2 Insufflations",
+      stopCprVoice: "Arrêtez la réanimation.",
+      summaryTitle: "Résumé de la simulation",
+      item1: "1. Appareil allumé",
+      item2: "2. Pose des électrodes confirmée",
+      item3: "3. Écartement avant analyse confirmé",
+      item4: "4. Écartement avant choc confirmé",
+      item5: "5. Réanimation démarrée",
+      statusYes: "✔ Confirmé",
+      statusNA: "— Non requis",
+      trainerNote: "Ce résumé affiche les étapes confirmées dans le simulateur et ne constitue pas une évaluation de la performance pratique du stagiaire. Le formateur évalue l'exécution lors de la pratique.",
+      restartBtn: "↻ Recommencer l'entraînement"
+    },
+    ar: {
+      langBtn: "FR",
+      sc1: "سيناريو 1",
+      sc2: "سيناريو 2",
+      sc3: "سيناريو 3",
+      offBadge: "الْجِهَازُ مُطْفَأ",
+      startPrompt: "اضْغَطْ عَلَى الزِّرِّ الْأَخْضَرِ لِلْبَدْء",
+      powerLabel: "تَشْغِيل / إِيقَاف",
+      shockLabel: "صَعْقَة",
+      cyclePrefix: "تَحْلِيل ",
+      skipBtn: "⏩ إِنْهَاء 2د",
+      step1Badge: "الْمَرْحَلَة 1 : الْأَقْطَاب",
+      step1Voice: "الْجِهَازُ جَاهِز. حَافِظْ عَلَى هُدُوئِك. اكْشِفْ صَدْرَ الْمُصَاب، وَضَعِ الْأَقْطَابَ كَمَا هُوَ مُوَضَّحٌ عَلَى الرُّسُوم.",
+      step1Screen: "اكْشِفْ صَدْرَ الْمُصَابِ وَضَعِ الْأَقْطَابَ جَيِّدًا.",
+      btnPads: "✓ تَأَكَّدْتُ مِنْ وَضْعِ الْأَقْطَابِ جَيِّدًا",
+      step2WarnBadge: "سَلَامَةُ التَّحْلِيل",
+      step2WarnVoice: "ابْتَعِدُوا عَنِ الْمُصَاب. لَا تَلْمِسِ الْمُصَابَ قَبْلَ التَّحْلِيل.",
+      step2WarnScreen: "ابْتَعِدُوا عَنِ الْمُصَاب!",
+      btnClearAnalysis: "✓ تَأَكَّدْتُ مِنِ ابْتِعَادِ الْجَمِيعِ عَنِ الْمُصَاب",
+      analyzingBadge: "جَارِي التَّحْلِيل",
+      analyzingVoice: "جَارِي تَحْلِيلُ نَبْضِ الْقَلْب. لَا تَلْمِسِ الْمُصَاب.",
+      analyzingScreen: "جَارِي تَحْلِيلُ نَبْضِ الْقَلْب...",
+      shockPrepBadge: "يُنْصَحُ بِالصَّعْقَة",
+      shockPrepVoice: "يُنْصَحُ بِالصَّعْقَة. جَارِي الشَّحْن. ابْتَعِدُوا عَنِ الْمُصَاب. تَأَكَّدْ مِنْ عَدَمِ لَمْسِ أَحَدٍ لِلْمُصَاب.",
+      shockPrepScreen: "يُنْصَحُ بِالصَّعْقَة! ابْتَعِدُوا عَنِ الْمُصَاب.",
+      btnClearShock: "✓ تَأَكَّدْتُ مِنِ ابْتِعَادِ الْجَمِيعِ لِإِعْطَاءِ الصَّعْقَة",
+      shockReadyVoice: "اضْغَطِ الْآنَ عَلَى الزِّرِّ الْأَحْمَرِ الْوَامِض.",
+      shockReadyScreen: "اضْغَطْ عَلَى الزِّرِّ الْأَحْمَرِ الْوَامِض ⚡",
+      shockDoneBadge: "تَمَّ إِعْطَاءُ الصَّعْقَة",
+      shockDoneVoice: "تَمَّ إِعْطَاءُ الصَّعْقَة. يُمْكِنُكَ لَمْسُ الْمُصَاب. ابْدَأِ الْإِنْعَاشَ الْقَلْبِيَّ الرِّئَوِيَّ فَوْرًا، ثَلَاثُونَ ضَغْطَة، وَنَفْخَتَان.",
+      noShockBadge: "لَا يُنْصَحُ بِالصَّعْقَة",
+      noShockInitialVoice: "لَا يُنْصَحُ بِالصَّعْقَة. يُمْكِنُكَ لَمْسُ الْمُصَاب. ابْدَأِ الْإِنْعَاشَ الْقَلْبِيَّ الرِّئَوِيَّ فَوْرًا، ثَلَاثُونَ ضَغْطَة، وَنَفْخَتَان.",
+      noShockRecoveryVoice: "لَا يُنْصَحُ بِالصَّعْقَة. تَحَقَّقْ مِنْ عَلَامَاتِ الْحَيَاةِ وَالتَّنَفُّسِ لَدَى الْمُصَاب. إِذَا كَانَ يَتَنَفَّس، ضَعْهُ فِي وَضْعِيَّةِ الْإِفَاقَةِ الْجَانِبِيَّة، وَإِلَّا فَاسْتَمِرَّ فِي الْإِنْعَاش.",
+      noShockRecoveryScreen: "لَا يُنْصَحُ بِالصَّعْقَة. تَحَقَّقْ مِنَ التَّنَفُّس (وَضْعِيَّةُ الْإِفَاقَةِ إِذَا كَانَ يَتَنَفَّس).",
+      btnCheckBreath: "✓ تَحَقَّقْتُ مِنَ التَّنَفُّس (إِنْهَاءُ التَّمْرِين)",
+      cprBadge: "الْإِنْعَاش (110 / دَقِيقَة)",
+      cprText: "30 ضَغْطَة صَدْرِيَّة / 2 نَفْخَتَان",
+      stopCprVoice: "أَوْقِفِ الْإِنْعَاش.",
+      summaryTitle: "ملخص سير المحاكاة",
+      item1: "1. تم تشغيل الجهاز.",
+      item2: "2. تم تأكيد وضع الأقطاب.",
+      item3: "3. تم تأكيد ابتعاد الجميع قبل التحليل.",
+      item4: "4. تم تأكيد ابتعاد الجميع قبل الصدمة.",
+      item5: "5. بدأ المحاكي مرحلة الإنعاش.",
+      statusYes: "✔ تم التأكيد",
+      statusNA: "— غير مطلوب",
+      trainerNote: "هذا الملخص يعرض المراحل التي تم تأكيدها داخل المحاكي، ولا يُعد تقييماً للأداء العملي للمتدرب. يتولى المدرب تقييم الأداء أثناء التطبيق.",
+      restartBtn: "↻ إعادة التدريب"
+    }
+  };
+
+  const powerBtn = document.getElementById('powerBtn');
+  const shockBtn = document.getElementById('shockBtn');
+  const activeScreen = document.getElementById('activeScreen');
+  const summaryCard = document.getElementById('summaryCard');
+  const statusBadge = document.getElementById('statusBadge');
+  const cycleBadge = document.getElementById('cycleBadge');
+  const visualBox = document.getElementById('visualBox');
+  const instructionText = document.getElementById('instructionText');
+  const timerRow = document.getElementById('timerRow');
+  const timerDisplay = document.getElementById('timerDisplay');
+  const actionBtn = document.getElementById('actionBtn');
+  const scenarioSelect = document.getElementById('scenarioSelect');
+  const langBtn = document.getElementById('langBtn');
+
+  window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+
+  function initAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playTone(freq, type, duration, vol = 0.3) {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function speak(voiceText, screenText, callback) {
+    window.speechSynthesis.cancel();
+    instructionText.innerText = screenText || voiceText;
+    const utterance = new SpeechSynthesisUtterance(voiceText);
+    const voices = window.speechSynthesis.getVoices();
+
+    if (currentLang === 'ar') {
+      utterance.lang = 'ar-SA';
+      utterance.rate = 0.85;
+      const arVoice = voices.find(v => v.lang.includes('ar') && v.name.includes('Google')) || voices.find(v => v.lang.includes('ar'));
+      if (arVoice) utterance.voice = arVoice;
+    } else {
+      utterance.lang = 'fr-FR';
+      utterance.rate = 0.95;
+      const frVoice = voices.find(v => v.lang.includes('fr') && v.name.includes('Google')) || voices.find(v => v.lang.includes('fr'));
+      if (frVoice) utterance.voice = frVoice;
+    }
+
+    utterance.onend = () => { if (callback && isOn) callback(); };
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function updateStaticUI() {
+    const t = texts[currentLang];
+    document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+    langBtn.innerText = t.langBtn;
+    scenarioSelect.options[0].text = t.sc1;
+    scenarioSelect.options[1].text = t.sc2;
+    scenarioSelect.options[2].text = t.sc3;
+    document.getElementById('powerLabel').innerText = t.powerLabel;
+    document.getElementById('shockLabel').innerText = t.shockLabel;
+    document.getElementById('skipBtn').innerText = t.skipBtn;
+    if (!isOn && currentStep !== 'summary') {
+      statusBadge.innerText = t.offBadge;
+      instructionText.innerText = t.startPrompt;
+    }
+  }
+
+  function toggleLang() {
+    currentLang = currentLang === 'fr' ? 'ar' : 'fr';
+    updateStaticUI();
+    if (currentStep === 'summary') showSummary();
+  }
+
+  function changeScenario() {
+    scenarioNum = parseInt(scenarioSelect.value);
+    if (isOn) resetSimulation();
+  }
+
+  function shouldAdviseShock() {
+    if (scenarioNum === 1) return analysisCount === 1;
+    if (scenarioNum === 2) return analysisCount === 1 || analysisCount === 2;
+    return false;
+  }
+
+  function clearAllTimers() {
+    clearInterval(metronomeInterval);
+    clearInterval(timerInterval);
+    clearInterval(alarmInterval);
+    clearInterval(scanInterval);
+    window.speechSynthesis.cancel();
+    shockBtn.classList.remove('ready');
+    actionBtn.style.display = 'none';
+    timerRow.style.display = 'none';
+  }
+
+  function togglePower() {
+    initAudio();
+    isOn = !isOn;
+    clearAllTimers();
+
+    if (isOn) {
+      powerBtn.classList.add('on');
+      activeScreen.style.display = 'flex';
+      summaryCard.style.display = 'none';
+      playTone(880, 'sine', 0.2);
+      analysisCount = 0;
+      logSteps = { power: true, pads: false, clearAnalysis: false, clearShock: scenarioNum === 3 ? null : false, cpr: false };
+      startStep1_Pads();
+    } else {
+      resetToOff();
+    }
+  }
+
+  function resetToOff() {
+    isOn = false;
+    currentStep = 'off';
+    clearAllTimers();
+    powerBtn.classList.remove('on');
+    activeScreen.style.display = 'flex';
+    summaryCard.style.display = 'none';
+    cycleBadge.style.display = 'none';
+    updateStaticUI();
+    visualBox.innerHTML = `<svg width="75" height="75" viewBox="0 0 24 24" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>`;
+  }
+
+  function resetSimulation() {
+    resetToOff();
+    setTimeout(() => togglePower(), 150);
+  }
+
+  function startStep1_Pads() {
+    currentStep = 'wait_pads';
+    const t = texts[currentLang];
+    statusBadge.innerText = t.step1Badge;
+    cycleBadge.style.display = 'none';
+    visualBox.innerHTML = `
+      <svg width="120" height="125" viewBox="0 0 120 130">
+        <path d="M35,30 Q60,20 85,30 L95,120 L25,120 Z" fill="#374151" stroke="#9ca3af" stroke-width="2"/>
+        <circle cx="60" cy="15" r="12" fill="#374151" stroke="#9ca3af" stroke-width="2"/>
+        <rect x="38" y="42" width="18" height="24" rx="3" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+        <rect x="70" y="75" width="18" height="24" rx="3" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+      </svg>`;
+    
+    speak(t.step1Voice, t.step1Screen, () => {
+      actionBtn.innerText = t.btnPads;
+      actionBtn.style.display = 'block';
+    });
+  }
+
+  function startStep2_WarnAnalysis() {
+    currentStep = 'wait_clear_analysis';
+    analysisCount++;
+    const t = texts[currentLang];
+    statusBadge.innerText = t.step2WarnBadge;
+    cycleBadge.style.display = 'inline-block';
+    cycleBadge.innerText = t.cyclePrefix + analysisCount;
+
+    visualBox.innerHTML = `
+      <div style="color:#f59e0b; font-weight:bold;">
+        <div style="font-size:2.8rem;">✋⚠️</div>
+        <div style="font-size:0.9rem;">${t.step2WarnScreen}</div>
+      </div>`;
+
+    speak(t.step2WarnVoice, t.step2WarnScreen, () => {
+      actionBtn.innerText = t.btnClearAnalysis;
+      actionBtn.style.display = 'block';
+    });
+  }
+
+  function startAnalyzing() {
+    currentStep = 'analyzing';
+    const t = texts[currentLang];
+    statusBadge.innerText = t.analyzingBadge;
+    visualBox.innerHTML = `
+      <div style="color:#38bdf8; font-weight:bold;">
+        <div style="font-size:2.8rem;">📈</div>
+        <div style="font-size:0.9rem;">${t.analyzingScreen}</div>
+      </div>`;
+
+    speak(t.analyzingVoice, t.analyzingScreen, () => {
+      let beeps = 0;
+      scanInterval = setInterval(() => {
+        if (!isOn) { clearInterval(scanInterval); return; }
+        playTone(600, 'sine', 0.1, 0.2);
+        beeps++;
+        if (beeps >= 4) {
+          clearInterval(scanInterval);
+          if (shouldAdviseShock()) {
+            startStep3_WarnShock();
+          } else {
+            noShockSequence();
+          }
+        }
+      }, 650);
+    });
+  }
+
+  function startStep3_WarnShock() {
+    currentStep = 'wait_clear_shock';
+    const t = texts[currentLang];
+    statusBadge.innerText = t.shockPrepBadge;
+    visualBox.innerHTML = `
+      <div style="color:#ef4444; font-weight:bold;">
+        <div style="font-size:2.8rem;">⚡⚠️</div>
+        <div style="font-size:0.9rem;">${t.shockPrepScreen}</div>
+      </div>`;
+    
+    playTone(440, 'sawtooth', 1.0, 0.25);
+    speak(t.shockPrepVoice, t.shockPrepScreen, () => {
+      actionBtn.innerText = t.btnClearShock;
+      actionBtn.style.display = 'block';
+    });
+  }
+
+  function enableShockButton() {
+    currentStep = 'wait_shock_press';
+    const t = texts[currentLang];
+    speak(t.shockReadyVoice, t.shockReadyScreen, () => {
+      shockBtn.classList.add('ready');
+      alarmInterval = setInterval(() => {
+        if (!isOn) return;
+        playTone(1000, 'square', 0.15, 0.3);
+      }, 500);
+    });
+  }
+
+  function deliverShock() {
+    if (!shockBtn.classList.contains('ready')) return;
+    clearInterval(alarmInterval);
+    shockBtn.classList.remove('ready');
+    playTone(150, 'sawtooth', 0.4, 0.6);
+    
+    const t = texts[currentLang];
+    statusBadge.innerText = t.shockDoneBadge;
+    speak(t.shockDoneVoice, t.cprText, () => {
+      startCPR();
+    });
+  }
+
+  function noShockSequence() {
+    const t = texts[currentLang];
+    statusBadge.innerText = t.noShockBadge;
+    if (analysisCount > 1) {
+      currentStep = 'wait_breath_check';
+      visualBox.innerHTML = `<div style="font-size:3rem;">🫁👂</div>`;
+      speak(t.noShockRecoveryVoice, t.noShockRecoveryScreen, () => {
+        actionBtn.innerText = t.btnCheckBreath;
+        actionBtn.style.display = 'block';
+      });
+    } else {
+      speak(t.noShockInitialVoice, t.cprText, () => {
+        startCPR();
+      });
+    }
+  }
+
+  function handleAction() {
+    actionBtn.style.display = 'none';
+    if (currentStep === 'wait_pads') {
+      logSteps.pads = true;
+      startStep2_WarnAnalysis();
+    } else if (currentStep === 'wait_clear_analysis') {
+      logSteps.clearAnalysis = true;
+      startAnalyzing();
+    } else if (currentStep === 'wait_clear_shock') {
+      logSteps.clearShock = true;
+      enableShockButton();
+    } else if (currentStep === 'wait_breath_check') {
+      showSummary();
+    }
+  }
+
+  function startCPR() {
+    currentStep = 'cpr';
+    logSteps.cpr = true;
+    const t = texts[currentLang];
+    statusBadge.innerText = t.cprBadge;
+    visualBox.innerHTML = `<div class="heart-beat" style="font-size:4.2rem;">❤️</div>`;
+    instructionText.innerText = t.cprText;
+    timerRow.style.display = 'flex';
+
+    let secondsLeft = 120;
+    updateTimerDisplay(secondsLeft);
+
+    metronomeInterval = setInterval(() => {
+      if (!isOn) return;
+      playTone(800, 'sine', 0.06, 0.35);
+    }, 545);
+
+    timerInterval = setInterval(() => {
+      if (!isOn) return;
+      secondsLeft--;
+      updateTimerDisplay(secondsLeft);
+      if (secondsLeft <= 0) {
+        finishCPRCycle();
+      }
+    }, 1000);
+  }
+
+  function skipCPR() {
+    if (currentStep === 'cpr') {
+      finishCPRCycle();
+    }
+  }
+
+  function finishCPRCycle() {
+    clearInterval(metronomeInterval);
+    clearInterval(timerInterval);
+    timerRow.style.display = 'none';
+    const t = texts[currentLang];
+    
+    if (scenarioNum === 3) {
+      speak(t.stopCprVoice, t.stopCprVoice, () => {
+        showSummary();
+      });
+    } else {
+      speak(t.stopCprVoice, t.stopCprVoice, () => {
+        startStep2_WarnAnalysis();
+      });
+    }
+  }
+
+  function showSummary() {
+    currentStep = 'summary';
+    isOn = false;
+    clearAllTimers();
+    powerBtn.classList.remove('on');
+    activeScreen.style.display = 'none';
+    summaryCard.style.display = 'flex';
+
+    const t = texts[currentLang];
+    document.getElementById('summaryTitle').innerText = t.summaryTitle;
+    document.getElementById('trainerNote').innerText = t.trainerNote;
+    document.getElementById('restartBtn').innerText = t.restartBtn;
+
+    const shockStatus = logSteps.clearShock === null
+      ? `<span class="check-na">${t.statusNA}</span>`
+      : `<span class="check-ok">${t.statusYes}</span>`;
+
+    document.getElementById('checklist').innerHTML = `
+      <li><span>${t.item1}</span><span class="check-ok">${t.statusYes}</span></li>
+      <li><span>${t.item2}</span><span class="check-ok">${t.statusYes}</span></li>
+      <li><span>${t.item3}</span><span class="check-ok">${t.statusYes}</span></li>
+      <li><span>${t.item4}</span>${shockStatus}</li>
+      <li><span>${t.item5}</span><span class="check-ok">${t.statusYes}</span></li>
+    `;
+  }
+
+  function updateTimerDisplay(sec) {
+    const m = Math.floor(sec / 60).toString().padStart(2, '0');
+    const s = (sec % 60).toString().padStart(2, '0');
+    timerDisplay.innerText = `${m}:${s}`;
+  }
+</script>
+</body>
+</html>
